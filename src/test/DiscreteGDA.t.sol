@@ -25,6 +25,10 @@ contract DiscreteGDATest is DSTest {
     int256 public decayConstant =
         PRBMathSD59x18.fromInt(1).div(PRBMathSD59x18.fromInt(2));
 
+    //encodings for revert tests
+    bytes insufficientPayment =
+        abi.encodeWithSignature("InsufficientPayment()");
+
     function setUp() public {
         utils = new Utilities();
         users = utils.createUsers(5);
@@ -41,6 +45,13 @@ contract DiscreteGDATest is DSTest {
 
         uint256 purchasePrice = gda.purchasePrice(1);
         assertTrue(purchasePrice >= leftBound && purchasePrice <= rightBound);
+    }
+
+    function testInsuffientPayment() public {
+        uint256 purchasePrice = gda.purchasePrice(1);
+        vm.deal(address(this), purchasePrice);
+        vm.expectRevert(insufficientPayment);
+        gda.purchaseTokens{value: purchasePrice - 1}(1, address(this));
     }
 
     function testMintCorrectly() public {
@@ -60,7 +71,7 @@ contract DiscreteGDATest is DSTest {
         assertTrue(address(this).balance == purchasePrice);
     }
 
-    function testCorrectnessOne() public {
+    function testFFICorrectnessOne() public {
         uint256 numTotalPurchases = 1;
         uint256 timeSinceStart = 10;
         uint256 quantity = 9;
@@ -73,7 +84,7 @@ contract DiscreteGDATest is DSTest {
         );
     }
 
-    function testCorrectnessTwo() public {
+    function testFFICorrectnessTwo() public {
         uint256 numTotalPurchases = 2;
         uint256 timeSinceStart = 10;
         uint256 quantity = 9;
@@ -86,7 +97,7 @@ contract DiscreteGDATest is DSTest {
         );
     }
 
-    function testCorrectnessThree() public {
+    function testFFICorrectnessThree() public {
         uint256 numTotalPurchases = 4;
         uint256 timeSinceStart = 10;
         uint256 quantity = 9;
@@ -99,7 +110,7 @@ contract DiscreteGDATest is DSTest {
         );
     }
 
-    function testCorrectnessFour() public {
+    function testFFICorrectnessFour() public {
         uint256 numTotalPurchases = 20;
         uint256 timeSinceStart = 100;
         uint256 quantity = 1;
